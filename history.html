@@ -23,7 +23,7 @@
   <script src="js/app.js"></script>
   <script>
     MD.initShell('history');
-    function render() {
+    async function render() {
       const list = MD.getHistory();
       const listEl = document.getElementById('list');
       const empty = document.getElementById('empty');
@@ -56,6 +56,10 @@
         };
       });
     }
+    (async () => {
+      await MD.restoreFromBackend();
+      render();
+    })();
     render();
   </script>
 </body>

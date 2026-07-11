@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Settings — MelanomaDetect</title>
-  <meta name="description" content="Theme, language, and delete data settings for MelanomaDetect.">
+  <meta name="description" content="Theme, language, backup restore, and delete data for MelanomaDetect.">
   <meta name="theme-color" content="#667eea">
   <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
   <link rel="manifest" href="manifest.json">
@@ -30,6 +30,21 @@
     </div>
 
     <div class="card">
+      <h2 data-i18n="backupRestore">Backup & restore</h2>
+      <p class="muted" data-i18n="backupIdHint"></p>
+      <p style="margin:10px 0">Backup ID: <code id="uid"></code></p>
+      <div class="btn-row">
+        <button type="button" class="btn ghost" id="btn-copy" data-i18n="copyBackupId">Copy ID</button>
+        <button type="button" class="btn ghost" id="btn-sync" data-i18n="syncNow">Sync now</button>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label data-i18n="pasteBackupId">Paste Backup ID</label>
+        <input type="text" id="backup-input" autocomplete="off" spellcheck="false">
+      </div>
+      <button type="button" class="btn block" id="btn-restore" data-i18n="restoreFromCloud">Restore from cloud</button>
+    </div>
+
+    <div class="card">
       <h2 data-i18n="dataManagement">Data & privacy</h2>
       <div class="link-row">
         <a href="https://zub165.github.io/SkinBrowser/privacy.html" data-i18n="privacyPolicy">Privacy policy</a>
@@ -37,13 +52,12 @@
         <a href="https://zub165.github.io/SkinBrowser/delete.html">Delete Data (web)</a>
         <a href="https://zub165.github.io/SkinBrowser/">Home</a>
       </div>
-      <p class="muted" style="margin:12px 0">User id: <code id="uid"></code></p>
-      <button type="button" class="btn danger block" id="btn-delete" data-i18n="deleteAllData">Delete all my data</button>
+      <button type="button" class="btn danger block" id="btn-delete" data-i18n="deleteAllData" style="margin-top:12px">Delete all my data</button>
     </div>
 
     <div class="card">
       <h2 data-i18n="about">About</h2>
-      <p><span data-i18n="version">Version</span>: 1.0.1</p>
+      <p><span data-i18n="version">Version</span>: 1.1.2</p>
       <p class="muted" style="margin-top:8px">API: <a href="https://citizen-api.mywaitime.com">https://citizen-api.mywaitime.com</a> (GoDaddy :8004)</p>
       <p class="muted" style="margin-top:8px" data-i18n="disclaimer"></p>
     </div>
@@ -77,6 +91,27 @@
         MD.applyChrome();
       };
     });
+
+    document.getElementById('btn-copy').onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(MD.getUserId());
+        MD.toast(MD.t('restoreDone'));
+      } catch (_) {
+        MD.toast(MD.getUserId());
+      }
+    };
+
+    document.getElementById('btn-sync').onclick = async () => {
+      const list = await MD.restoreFromBackend();
+      MD.toast(MD.t('restoreDone') + ' (' + list.length + ')');
+    };
+
+    document.getElementById('btn-restore').onclick = async () => {
+      const id = document.getElementById('backup-input').value.trim();
+      const list = await MD.restoreFromBackend(id || undefined);
+      document.getElementById('uid').textContent = MD.getUserId();
+      MD.toast(MD.t('restoreDone') + ' (' + list.length + ')');
+    };
 
     document.getElementById('btn-delete').onclick = async () => {
       if (!confirm(MD.t('deleteConfirm'))) return;

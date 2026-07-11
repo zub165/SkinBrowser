@@ -112,6 +112,13 @@
     feedbackSubmit: { en: 'Send feedback', es: 'Enviar', fr: 'Envoyer', de: 'Senden', ar: 'إرسال', ur: 'بھیجیں', zh: '发送反馈', hi: 'भेजें' },
     feedbackThanks: { en: 'Thanks — this helps future screenings.', es: 'Gracias.', fr: 'Merci.', de: 'Danke.', ar: 'شكراً.', ur: 'شکریہ۔', zh: '谢谢。', hi: 'धन्यवाद।' },
     feedbackError: { en: 'Could not send feedback. Try again when online.', es: 'No se pudo enviar.', fr: 'Envoi impossible.', de: 'Senden fehlgeschlagen.', ar: 'تعذر الإرسال.', ur: 'نہیں بھیجا جا سکا۔', zh: '无法发送。', hi: 'नहीं भेजा जा सका।' },
+    backupRestore: { en: 'Backup & restore', es: 'Copia y restauración', fr: 'Sauvegarde', de: 'Sichern', ar: 'نسخ احتياطي', ur: 'بیک اپ', zh: '备份与恢复', hi: 'बैकअप' },
+    backupIdHint: { en: 'Save this Backup ID. After a wipe, paste it to reload cloud history.', es: 'Guarde este ID para recuperar el historial.', fr: 'Conservez cet ID pour restaurer.', de: 'Backup-ID speichern.', ar: 'احفظ معرّف النسخ.', ur: 'بیک اپ آئی ڈی محفوظ رکھیں۔', zh: '请保存备份 ID。', hi: 'बैकअप ID सेव करें।' },
+    copyBackupId: { en: 'Copy ID', es: 'Copiar ID', fr: 'Copier', de: 'Kopieren', ar: 'نسخ', ur: 'کاپی', zh: '复制', hi: 'कॉपी' },
+    pasteBackupId: { en: 'Paste Backup ID', es: 'Pegar ID', fr: 'Coller l’ID', de: 'ID einfügen', ar: 'الصق المعرّف', ur: 'آئی ڈی پیسٹ', zh: '粘贴 ID', hi: 'ID पेस्ट करें' },
+    restoreFromCloud: { en: 'Restore from cloud', es: 'Restaurar', fr: 'Restaurer', de: 'Wiederherstellen', ar: 'استعادة', ur: 'بحال کریں', zh: '从云端恢复', hi: 'पुनर्स्थापित करें' },
+    syncNow: { en: 'Sync now', es: 'Sincronizar', fr: 'Synchroniser', de: 'Sync', ar: 'مزامنة', ur: 'سنک', zh: '同步', hi: 'सिंक' },
+    restoreDone: { en: 'History restored / synced', es: 'Histororial restaurado', fr: 'Historique restauré', de: 'Verlauf geladen', ar: 'تمت الاستعادة', ur: 'بحال ہو گئی', zh: '已恢复', hi: 'पुनर्स्थापित' },
   };
 
   function uuid() {
@@ -158,6 +165,81 @@
       localStorage.setItem(KEYS.userId, id);
     }
     return id;
+  }
+
+  function setUserId(id) {
+    const trimmed = String(id || '').trim();
+    if (!trimmed) return getUserId();
+    localStorage.setItem(KEYS.userId, trimmed);
+    return trimmed;
+  }
+
+  async function fetchRemoteHistory(userId) {
+    try {
+      const url =
+        API_BASE + PATHS.history + '?userId=' + encodeURIComponent(userId);
+      const res = await fetch(url);
+      if (!res.ok) return [];
+      const data = await res.json();
+      return Array.isArray(data.items) ? data.items : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function mergeHistories(local, remote) {
+    const map = new Map();
+    for (const item of [...(remote || []), ...(local || [])]) {
+      if (!item || !item.id) continue;
+      const prev = map.get(item.id);
+      if (!prev) {
+        map.set(item.id, item);
+        continue;
+      }
+      const a = new Date(item.createdAt || 0).getTime();
+      const b = new Date(prev.createdAt || 0).getTime();
+      const newer = a >= b ? item : prev;
+      const older = a >= b ? prev : item;
+      map.set(item.id, {
+        ...older,
+        ...newer,
+        imageBase64Preview:
+          newer.imageBase64Preview || older.imageBase64Preview || null,
+      });
+    }
+    return Array.from(map.values())
+      .sort(
+        (x, y) =>
+          new Date(y.createdAt || 0).getTime() -
+          new Date(x.createdAt || 0).getTime()
+      )
+      .slice(0, 100);
+  }
+
+  async function restoreFromBackend(backupId) {
+    const id = backupId && String(backupId).trim()
+      ? setUserId(backupId)
+      : getUserId();
+    const remote = await fetchRemoteHistory(id);
+    const merged = mergeHistories(getHistory(), remote);
+    setHistory(merged);
+    // Prefs
+    try {
+      const res = await fetch(
+        API_BASE + PATHS.preferences + '?userId=' + encodeURIComponent(id)
+      );
+      if (res.ok) {
+        const prefs = await res.json();
+        if (prefs && typeof prefs === 'object') {
+          const local = getSettings();
+          const next = { ...prefs, ...local };
+          delete next.userId;
+          localStorage.setItem(KEYS.settings, JSON.stringify(next));
+          applyChrome();
+        }
+      }
+    } catch (_) {}
+    return merged;
   }
 
   function getHistory() {
@@ -613,6 +695,9 @@
     saveSettings,
     getLang,
     getHistory,
+    restoreFromBackend,
+    setUserId,
+    getUserId,
     removeScan,
     deleteAllData,
     analyzeImage,
@@ -621,6 +706,5 @@
     renderResult,
     submitFeedback,
     riskLabel,
-    getUserId,
   };
 })(window);
