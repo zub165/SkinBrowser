@@ -1,9 +1,21 @@
 {
   "name": "MelanomaDetect",
   "short_name": "MelanomaDetect",
-  "start_url": "./app/",
+  "start_url": "./scan.html",
   "display": "standalone",
   "background_color": "#667eea",
   "theme_color": "#667eea",
-  "description": "AI-powered melanoma and skin cancer screening"
+  "description": "AI-powered melanoma and skin cancer screening",
+  "icons": [
+    {
+      "src": "icons/Icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/Icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }

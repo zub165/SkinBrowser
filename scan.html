@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Scan — MelanomaDetect</title>
+  <meta name="description" content="Capture or choose a lesion photo and analyze with AI via HTTPS.">
+  <meta name="theme-color" content="#667eea">
+  <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <main class="wrap">
+    <div class="card">
+      <h2 data-i18n="tabScan">Scan</h2>
+      <p class="muted tips" data-i18n="scanTips"></p>
+      <img id="preview" class="preview" alt="Selected lesion preview">
+      <div class="btn-row">
+        <button type="button" class="btn ghost" id="btn-camera" data-i18n="takePhoto">Take photo</button>
+        <button type="button" class="btn ghost" id="btn-gallery" data-i18n="fromGallery">Choose from gallery</button>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn block" id="btn-analyze" disabled data-i18n="analyze">Analyze with AI</button>
+      </div>
+      <input type="file" id="cam-input" accept="image/*" capture="environment" hidden>
+      <input type="file" id="gal-input" accept="image/*" hidden>
+      <p class="muted" style="margin-top:12px" data-i18n="disclaimer"></p>
+    </div>
+    <div id="result"></div>
+  </main>
+  <script src="js/app.js"></script>
+  <script>
+    MD.initShell('scan');
+    let pendingFile = null;
+    const preview = document.getElementById('preview');
+    const btnAnalyze = document.getElementById('btn-analyze');
+    const resultEl = document.getElementById('result');
+
+    function setFile(file) {
+      if (!file) return;
+      pendingFile = file;
+      preview.src = URL.createObjectURL(file);
+      preview.classList.add('show');
+      btnAnalyze.disabled = false;
+      resultEl.innerHTML = '';
+    }
+
+    document.getElementById('btn-camera').onclick = () => document.getElementById('cam-input').click();
+    document.getElementById('btn-gallery').onclick = () => document.getElementById('gal-input').click();
+    document.getElementById('cam-input').onchange = (e) => setFile(e.target.files[0]);
+    document.getElementById('gal-input').onchange = (e) => setFile(e.target.files[0]);
+
+    btnAnalyze.onclick = async () => {
+      if (!pendingFile) {
+        MD.toast(MD.t('pickImageFirst'));
+        return;
+      }
+      btnAnalyze.disabled = true;
+      btnAnalyze.innerHTML = '<span class="spinner"></span> <span>' + MD.t('analyzing') + '</span>';
+      try {
+        const result = await MD.analyzeImage(pendingFile);
+        MD.renderResult(resultEl, result);
+      } catch (err) {
+        MD.toast(String(err));
+      } finally {
+        btnAnalyze.disabled = false;
+        btnAnalyze.textContent = MD.t('analyze');
+      }
+    };
+  </script>
+</body>
+</html>

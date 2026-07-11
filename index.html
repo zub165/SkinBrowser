@@ -580,7 +580,7 @@
             <nav class="nav-links">
                 <a href="#features">Features</a>
                 <a href="#stats">Statistics</a>
-                <a href="#" onclick="openApp()" class="btn-primary">
+                <a href="#" onclick="openApp(); return false;" class="btn-primary">
                     <i class="fas fa-camera"></i> Open App
                 </a>
                 <span class="app-status">
@@ -604,7 +604,7 @@
                     analysis for skin cancer detection. Early detection saves lives.
                 </p>
                 <div class="hero-buttons">
-                    <button onclick="openApp()" class="btn-primary">
+                    <button onclick="openApp(); return false;" class="btn-primary">
                         <i class="fas fa-camera"></i> Start Detection
                     </button>
                     <button onclick="scrollToFeatures()" class="btn-secondary">
@@ -739,6 +739,7 @@
                 professional for medical diagnosis and treatment.
             </div>
             <div style="margin-top: 1rem; display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap;">
+                <a href="scan.html" style="color: #667eea; text-decoration: none;">Scan App</a>
                 <a href="privacy.html" style="color: #667eea; text-decoration: none;">Privacy Policy</a>
                 <a href="website.html" style="color: #667eea; text-decoration: none;">Website</a>
                 <a href="delete.html" style="color: #667eea; text-decoration: none;">Delete Data</a>
@@ -761,7 +762,7 @@
         // ===== Configuration =====
         const CONFIG = {
             // Change this to your actual Flutter web build path
-            FLUTTER_APP_PATH: './app/',
+            FLUTTER_APP_PATH: './scan.html',
             // Your GoDaddy backend API URL
             API_BASE_URL: 'https://citizen-api.mywaitime.com',
             // Animation timing
@@ -818,7 +819,7 @@
                         console.log('Flutter app found');
                         isAppLoaded = true;
                         // Preload the app
-                        iframe.src = CONFIG.FLUTTER_APP_PATH;
+                        window.location.href = 'scan.html'; // was flutter
                     } else {
                         console.warn('Flutter app not found. Make sure you have built the web version.');
                         // Use fallback - show a message
@@ -922,17 +923,8 @@
 
         // ===== Open App =====
         function openApp() {
-            const landingPage = document.getElementById('landing-page');
-            const flutterApp = document.getElementById('flutter-app');
-            
-            landingPage.classList.remove('active');
-            flutterApp.classList.add('active');
-            
-            // If not loaded yet, load it now
-            if (!isAppLoaded) {
-                const iframe = document.getElementById('flutter-frame');
-                iframe.src = CONFIG.FLUTTER_APP_PATH;
-            }
+            window.location.href = 'scan.html';
+        }
             
             // Scroll to top
             window.scrollTo({ top: 0, behavior: 'smooth' });

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Settings — MelanomaDetect</title>
+  <meta name="description" content="Theme, language, and delete data settings for MelanomaDetect.">
+  <meta name="theme-color" content="#667eea">
+  <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <main class="wrap">
+    <div class="card">
+      <h2 data-i18n="appearance">Appearance</h2>
+      <div class="field">
+        <label data-i18n="theme">Theme</label>
+        <div class="seg" id="theme-seg">
+          <button type="button" data-theme="system" data-i18n="systemTheme">System</button>
+          <button type="button" data-theme="light" data-i18n="lightTheme">Light</button>
+          <button type="button" data-theme="dark" data-i18n="darkTheme">Dark</button>
+        </div>
+      </div>
+      <div class="field">
+        <label data-i18n="language">Language</label>
+        <select id="lang-select"></select>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="dataManagement">Data & privacy</h2>
+      <div class="link-row">
+        <a href="https://zub165.github.io/SkinBrowser/privacy.html" data-i18n="privacyPolicy">Privacy policy</a>
+        <a href="https://zub165.github.io/SkinBrowser/website.html" data-i18n="website">Website</a>
+        <a href="https://zub165.github.io/SkinBrowser/delete.html">Delete Data (web)</a>
+        <a href="https://zub165.github.io/SkinBrowser/">Home</a>
+      </div>
+      <p class="muted" style="margin:12px 0">User id: <code id="uid"></code></p>
+      <button type="button" class="btn danger block" id="btn-delete" data-i18n="deleteAllData">Delete all my data</button>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="about">About</h2>
+      <p><span data-i18n="version">Version</span>: 1.0.1</p>
+      <p class="muted" style="margin-top:8px">API: <a href="https://citizen-api.mywaitime.com">https://citizen-api.mywaitime.com</a> (GoDaddy :8004)</p>
+      <p class="muted" style="margin-top:8px" data-i18n="disclaimer"></p>
+    </div>
+  </main>
+  <script src="js/app.js"></script>
+  <script>
+    MD.initShell('settings');
+    const settings = MD.getSettings();
+    document.getElementById('uid').textContent = MD.getUserId();
+
+    const sel = document.getElementById('lang-select');
+    MD.LANGS.forEach((l) => {
+      const opt = document.createElement('option');
+      opt.value = l.code;
+      opt.textContent = l.name;
+      if ((settings.language || 'en') === l.code) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.onchange = () => {
+      MD.saveSettings({ language: sel.value });
+      location.reload();
+    };
+
+    const theme = settings.theme || 'system';
+    document.querySelectorAll('#theme-seg [data-theme]').forEach((btn) => {
+      btn.classList.toggle('active', btn.getAttribute('data-theme') === theme);
+      btn.onclick = () => {
+        MD.saveSettings({ theme: btn.getAttribute('data-theme') });
+        document.querySelectorAll('#theme-seg [data-theme]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        MD.applyChrome();
+      };
+    });
+
+    document.getElementById('btn-delete').onclick = async () => {
+      if (!confirm(MD.t('deleteConfirm'))) return;
+      const remote = await MD.deleteAllData();
+      MD.toast(remote ? MD.t('deletedRemote') : MD.t('deletedLocal'));
+      setTimeout(() => location.href = 'scan.html', 900);
+    };
+  </script>
+</body>
+</html>
