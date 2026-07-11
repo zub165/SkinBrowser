@@ -177,3 +177,19 @@ select, .seg {
 @keyframes spin { to { transform: rotate(360deg); } }
 .empty { text-align: center; padding: 32px 12px; color: var(--muted); }
 [dir="rtl"] .history-item { flex-direction: row-reverse; }
+
+.feedback-box { margin-top: 8px; }
+.feedback-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.feedback-chips .chip {
+  border: 1px solid var(--border); background: var(--bg2); color: var(--text);
+  border-radius: 999px; padding: 8px 12px; font-weight: 600; cursor: pointer; font-size: .85rem;
+}
+.feedback-chips .chip.active {
+  background: linear-gradient(135deg, var(--p1), var(--p2)); color: #fff; border-color: transparent;
+}
+.feedback-note {
+  width: 100%; margin: 8px 0 12px; padding: 10px 12px; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--card); color: var(--text);
+  font: inherit; resize: vertical;
+}
+.feedback-send:disabled { opacity: .5; cursor: not-allowed; }

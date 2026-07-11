@@ -7,6 +7,7 @@
     health: '/api/v1/health/',
     skinHealth: '/api/skin/health/',
     analyze: '/api/skin/analyze/',
+    feedback: '/api/skin/feedback/',
     history: '/api/skin/history/',
     deleteUser: '/api/skin/user/delete/',
     preferences: '/api/skin/user/preferences/',
@@ -101,6 +102,16 @@
     deletedLocal: { en: 'Local data deleted.', es: 'Datos locales eliminados.', fr: 'Données locales supprimées.', de: 'Lokale Daten gelöscht.', ar: 'تم حذف البيانات المحلية.', ur: 'مقامی ڈیٹا حذف ہو گیا۔', zh: '本地数据已删除。', hi: 'स्थानीय डेटा हटाया गया।' },
     deletedRemote: { en: 'Local + server deletion requested.', es: 'Eliminación local y en servidor solicitada.', fr: 'Suppression locale et serveur demandée.', de: 'Lokale + Server-Löschung angefordert.', ar: 'تم طلب الحذف محلياً ومن الخادم.', ur: 'مقامی اور سرور حذف کی درخواست ہو گئی۔', zh: '已请求本地与服务器删除。', hi: 'स्थानीय + सर्वर हटाने का अनुरोध किया गया।' },
     pickImageFirst: { en: 'Choose or capture an image first.', es: 'Elige o captura una imagen primero.', fr: "Choisissez ou capturez d'abord une image.", de: 'Zuerst Bild wählen oder aufnehmen.', ar: 'اختر أو التقط صورة أولاً.', ur: 'پہلے تصویر منتخب یا کیپچر کریں۔', zh: '请先选择或拍摄图片。', hi: 'पहले छवि चुनें या कैप्चर करें।' },
+    feedbackTitle: { en: 'Help improve screening', es: 'Ayuda a mejorar el cribado', fr: 'Aidez à améliorer le dépistage', de: 'Screening verbessern', ar: 'ساعد في تحسين الفحص', ur: 'اسکریننگ بہتر بنانے میں مدد کریں', zh: '帮助改进筛查', hi: 'स्क्रीनिंग बेहतर बनाने में मदद करें' },
+    feedbackHint: { en: 'De-identified note only — no photos are sent.', es: 'Solo nota anónima — no se envían fotos.', fr: 'Note anonymisée — aucune photo.', de: 'Nur anonymisierte Notiz — keine Fotos.', ar: 'ملاحظة مجهولة فقط — لا تُرسل صور.', ur: 'صرف گمنام نوٹ — تصاویر نہیں۔', zh: '仅匿名备注——不发送照片。', hi: 'केवल अनाम नोट — फ़ोटो नहीं।' },
+    feedbackHelpful: { en: 'Looked right', es: 'Pareció correcto', fr: 'Correct', de: 'Passte', ar: 'بدا صحيحاً', ur: 'صحیح لگا', zh: '看起来对', hi: 'सही लगा' },
+    feedbackTooLow: { en: 'Too low', es: 'Demasiado bajo', fr: 'Trop bas', de: 'Zu niedrig', ar: 'منخفض جداً', ur: 'بہت کم', zh: '偏低', hi: 'बहुत कम' },
+    feedbackTooHigh: { en: 'Too high', es: 'Demasiado alto', fr: 'Trop élevé', de: 'Zu hoch', ar: 'مرتفع جداً', ur: 'بہت زیادہ', zh: '偏高', hi: 'बहुत अधिक' },
+    feedbackNeedsDerm: { en: 'Needs clinician', es: 'Necesita médico', fr: "Besoin d'un médecin", de: 'Arzt nötig', ar: 'يحتاج طبيباً', ur: 'ڈاکٹر ضروری', zh: '需看医生', hi: 'चिकित्सक चाहिए' },
+    feedbackNote: { en: 'Optional note (no personal details)', es: 'Nota opcional', fr: 'Note optionnelle', de: 'Optionale Notiz', ar: 'ملاحظة اختيارية', ur: 'اختیاری نوٹ', zh: '可选备注', hi: 'वैकल्पिक नोट' },
+    feedbackSubmit: { en: 'Send feedback', es: 'Enviar', fr: 'Envoyer', de: 'Senden', ar: 'إرسال', ur: 'بھیجیں', zh: '发送反馈', hi: 'भेजें' },
+    feedbackThanks: { en: 'Thanks — this helps future screenings.', es: 'Gracias.', fr: 'Merci.', de: 'Danke.', ar: 'شكراً.', ur: 'شکریہ۔', zh: '谢谢。', hi: 'धन्यवाद।' },
+    feedbackError: { en: 'Could not send feedback. Try again when online.', es: 'No se pudo enviar.', fr: 'Envoi impossible.', de: 'Senden fehlgeschlagen.', ar: 'تعذر الإرسال.', ur: 'نہیں بھیجا جا سکا۔', zh: '无法发送。', hi: 'नहीं भेजा जा सका।' },
   };
 
   function uuid() {
@@ -444,6 +455,61 @@
     return t('riskLow');
   }
 
+  async function submitFeedback({ note, riskLevel, labels }) {
+    try {
+      const res = await fetch(API_BASE + PATHS.feedback, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: getUserId(),
+          note,
+          riskLevel,
+          labels: labels || [],
+        }),
+      });
+      return res.ok;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function feedbackKey(scanId) {
+    return 'feedback_sent_' + (scanId || '');
+  }
+
+  function buildFeedbackNote(label, result, custom) {
+    const pct = Math.round((result.melanomaProbability || 0) * 100);
+    const risk = result.riskLevel || 'moderate';
+    let canned = 'User feedback on ' + risk + ' screening (~' + pct + '%).';
+    if (label === 'accurate') {
+      canned =
+        'User feedback: screening looked appropriate for ' +
+        risk +
+        ' concern (~' +
+        pct +
+        '%).';
+    } else if (label === 'too_low') {
+      canned =
+        'User feedback: concern seemed understated for ' +
+        risk +
+        ' (~' +
+        pct +
+        '%). Future responses should be more cautious when ABCDE signals are mixed.';
+    } else if (label === 'too_high') {
+      canned =
+        'User feedback: concern seemed overstated for ' +
+        risk +
+        ' (~' +
+        pct +
+        '%). Avoid alarming language when lesion looks stable and uniform.';
+    } else if (label === 'needs_derm') {
+      canned =
+        'User feedback: clinician review needed for this lesion. Emphasize prompt dermatology referral in similar cases.';
+    }
+    const extra = (custom || '').trim();
+    return extra ? canned + ' Note: ' + extra : canned;
+  }
+
   function renderResult(container, result) {
     if (!container || !result) return;
     const pct = Math.round((result.melanomaProbability || 0) * 100);
@@ -452,6 +518,23 @@
           .map((k) => `<div><strong>${result.abcde[k] ?? '—'}</strong>${k}</div>`)
           .join('')}</div>`
       : '';
+    const already = localStorage.getItem(feedbackKey(result.id)) === '1';
+    const feedbackBlock = already
+      ? `<p class="muted" style="margin-top:14px">${t('feedbackThanks')}</p>`
+      : `
+      <div class="feedback-box" data-scan-id="${result.id || ''}">
+        <h3 style="margin-top:14px;font-size:1rem">${t('feedbackTitle')}</h3>
+        <p class="muted">${t('feedbackHint')}</p>
+        <div class="feedback-chips">
+          <button type="button" class="chip" data-label="accurate">${t('feedbackHelpful')}</button>
+          <button type="button" class="chip" data-label="too_low">${t('feedbackTooLow')}</button>
+          <button type="button" class="chip" data-label="too_high">${t('feedbackTooHigh')}</button>
+          <button type="button" class="chip" data-label="needs_derm">${t('feedbackNeedsDerm')}</button>
+        </div>
+        <textarea class="feedback-note" rows="3" maxlength="500" placeholder="${t('feedbackNote')}"></textarea>
+        <button type="button" class="btn block feedback-send" disabled>${t('feedbackSubmit')}</button>
+      </div>`;
+
     container.innerHTML = `
       <div class="card">
         <h2 data-i18n="result">${t('result')}</h2>
@@ -462,8 +545,44 @@
         ${abcde}
         <h3 style="margin-top:14px;font-size:1rem">${t('recommendations')}</h3>
         <ul class="rec-list">${(result.recommendations || []).map((r) => `<li>${r}</li>`).join('')}</ul>
+        ${feedbackBlock}
         <p class="muted" style="margin-top:12px">${t('disclaimer')}</p>
       </div>`;
+
+    const box = container.querySelector('.feedback-box');
+    if (!box) return;
+    let selected = null;
+    const sendBtn = box.querySelector('.feedback-send');
+    box.querySelectorAll('.chip').forEach((btn) => {
+      btn.onclick = () => {
+        box.querySelectorAll('.chip').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        selected = btn.getAttribute('data-label');
+        sendBtn.disabled = !selected;
+      };
+    });
+    sendBtn.onclick = async () => {
+      if (!selected) return;
+      sendBtn.disabled = true;
+      const note = buildFeedbackNote(
+        selected,
+        result,
+        box.querySelector('.feedback-note').value
+      );
+      const ok = await submitFeedback({
+        note,
+        riskLevel: result.riskLevel || 'moderate',
+        labels: [selected, 'scan:' + (result.id || ''), 'source:' + (result.source || '')],
+      });
+      if (ok) {
+        localStorage.setItem(feedbackKey(result.id), '1');
+        box.outerHTML = `<p class="muted" style="margin-top:14px">${t('feedbackThanks')}</p>`;
+        toast(t('feedbackThanks'));
+      } else {
+        sendBtn.disabled = false;
+        toast(t('feedbackError'));
+      }
+    };
   }
 
   function initShell(active) {
@@ -500,6 +619,7 @@
     checkHealth,
     refreshStatus,
     renderResult,
+    submitFeedback,
     riskLabel,
     getUserId,
   };
