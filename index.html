@@ -55,6 +55,8 @@
         #loading-screen.hidden {
             opacity: 0;
             visibility: hidden;
+            pointer-events: none;
+            display: none;
         }
         
         .loader-container {
@@ -1003,19 +1005,27 @@
             }
         });
 
-        // ===== Initialize =====
-        document.addEventListener('DOMContentLoaded', function() {
-            // Start loading simulation
+        // ===== Initialize (handle already-complete document) =====
+        function bootApp() {
             simulateLoading();
-            
-            // Check backend connection
             setTimeout(checkBackendStatus, 3000);
-            
-            // Set up any navigation
             console.log('Melanoma Detection App initialized');
             console.log('API Base URL:', CONFIG.API_BASE_URL);
             console.log('Flutter App Path:', CONFIG.FLUTTER_APP_PATH);
-        });
+        }
+        // Failsafe: never leave users on the splash forever
+        setTimeout(function () {
+            var loadingScreen = document.getElementById('loading-screen');
+            if (loadingScreen && !loadingScreen.classList.contains('hidden')) {
+                hideLoadingScreen();
+            }
+        }, 4500);
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bootApp);
+        } else {
+            bootApp();
+        }
 
         // ===== Expose functions to global scope =====
         window.openApp = openApp;
