@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy - MelanomaDetect</title>
+  <meta name="description" content="Privacy Policy for MelanomaDetect AI skin cancer screening app.">
+  <meta name="theme-color" content="#667eea">
+  <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+  <style>
+    :root { --primary:#667eea; --bg:#f5f7fa; --card:#fff; --text:#1a1a2e; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg:#12121f; --card:#1e1e32; --text:#e8e8f0; }
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family: system-ui, sans-serif; background:var(--bg); color:var(--text); line-height:1.7; }
+    main { max-width:800px; margin:0 auto; padding:40px 20px; }
+    h1 { color:var(--primary); margin-bottom:8px; }
+    h2 { margin:28px 0 12px; }
+    p, li { margin-bottom:12px; }
+    .card { background:var(--card); padding:24px; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+    nav { margin-bottom:24px; }
+    nav a { color:var(--primary); margin-right:16px; text-decoration:none; }
+    .updated { opacity:.7; font-size:14px; margin-bottom:24px; }
+  </style>
+</head>
+<body>
+  <main>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="website.html">Website</a>
+      <a href="privacy.html" aria-current="page">Privacy</a>
+      <a href="delete.html">Delete Data</a>
+    </nav>
+    <div class="card">
+      <h1>Privacy Policy</h1>
+      <p class="updated">Last updated: July 11, 2026 · MelanomaDetect v1.0.1</p>
+
+      <p>MelanomaDetect (“we”, “the app”) provides AI-assisted skin lesion screening. This policy explains what data we process and your rights under GDPR and App Store / Google Play requirements.</p>
+
+      <h2>Data We Collect</h2>
+      <ul>
+        <li><strong>Lesion images:</strong> Photos you capture or select for screening. Images are sent over HTTPS to our GoDaddy API for LLaMA analysis when online.</li>
+        <li><strong>Scan history:</strong> Stored first on your device (local), with optional sync to the backend (hybrid storage).</li>
+        <li><strong>Settings:</strong> Theme and language preferences stored on-device and optionally synced.</li>
+        <li><strong>Anonymous user id:</strong> A random UUID generated on device to associate history and deletion requests.</li>
+      </ul>
+
+      <h2>How We Use Data</h2>
+      <p>We use images and history only to provide screening results, improve reliability, and fulfill delete requests. We do not sell personal data. Results are informational and not a medical diagnosis.</p>
+
+      <h2>Storage &amp; Security</h2>
+      <p>Hybrid model: local device storage is primary; backend sync uses <code>https://citizen-api.mywaitime.com</code> (GoDaddy VPS, API port 8004 behind HTTPS). Transport uses TLS. Cleartext to the VPS IP is only a fallback for development.</p>
+
+      <h2>Delete Your Data</h2>
+      <p>In the app: <strong>Settings → Delete all my data</strong>. This clears local storage and posts a deletion request to the server. You can also follow <a href="delete.html">Delete Data</a>.</p>
+
+      <h2>Children</h2>
+      <p>The app is not directed at children under 13. We do not knowingly collect children’s data.</p>
+
+      <h2>Contact</h2>
+      <p>Email: <a href="mailto:privacy@melanomadetect.app">privacy@melanomadetect.app</a></p>
+      <p>© 2026 MelanomaDetect. All rights reserved.</p>
+    </div>
+  </main>
+</body>
+</html>
