@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -806,28 +805,20 @@
             animateStats();
         }
 
-        // ===== Load Flutter App =====
+        // ===== Prefetch scan app (do not auto-redirect; landing must remain usable) =====
         function loadFlutterApp() {
-            // Check if Flutter app is accessible
-            const iframe = document.getElementById('flutter-frame');
-            
-            // Try to load the Flutter app in background
-            // Note: You need to build your Flutter web app first
             fetch(CONFIG.FLUTTER_APP_PATH)
-                .then(response => {
+                .then((response) => {
                     if (response.ok) {
-                        console.log('Flutter app found');
+                        console.log('Scan app found at', CONFIG.FLUTTER_APP_PATH);
                         isAppLoaded = true;
-                        // Preload the app
-                        window.location.href = 'scan.html'; // was flutter
                     } else {
-                        console.warn('Flutter app not found. Make sure you have built the web version.');
-                        // Use fallback - show a message
+                        console.warn('scan.html not found.');
                         showFallbackApp();
                     }
                 })
                 .catch(() => {
-                    console.warn('Could not load Flutter app. Using fallback.');
+                    console.warn('Could not preload scan app.');
                     showFallbackApp();
                 });
         }
@@ -925,16 +916,11 @@
         function openApp() {
             window.location.href = 'scan.html';
         }
-            
-            // Scroll to top
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
 
         // ===== Close App (Go Back) =====
         function closeApp() {
             const landingPage = document.getElementById('landing-page');
             const flutterApp = document.getElementById('flutter-app');
-            
             flutterApp.classList.remove('active');
             landingPage.classList.add('active');
         }
@@ -972,19 +958,28 @@
 
         // ===== Check Backend Status =====
         function checkBackendStatus() {
-            fetch(`${CONFIG.API_BASE_URL}/health`)
-                .then(response => response.json())
-                .then(data => {
-                    console.log('Backend status:', data);
-                    const statusIndicator = document.querySelector('.app-status');
-                    if (statusIndicator && data.status === 'ok') {
-                        statusIndicator.innerHTML = '<i class="fas fa-circle"></i> Connected';
-                        statusIndicator.style.background = '#10b981';
+            const urls = [
+                `${CONFIG.API_BASE_URL}/api/skin/health/`,
+                `${CONFIG.API_BASE_URL}/api/v1/health/`,
+            ];
+            (async () => {
+                for (const url of urls) {
+                    try {
+                        const response = await fetch(url);
+                        if (!response.ok) continue;
+                        const data = await response.json().catch(() => ({}));
+                        console.log('Backend status:', url, data);
+                        const statusIndicator = document.querySelector('.app-status');
+                        if (statusIndicator && (data.status === 'ok' || response.ok)) {
+                            statusIndicator.innerHTML = '<i class="fas fa-circle"></i> Connected';
+                            statusIndicator.style.background = '#10b981';
+                        }
+                        return;
+                    } catch (err) {
+                        console.warn('Backend probe failed:', url, err);
                     }
-                })
-                .catch(() => {
-                    console.warn('Could not connect to backend. Check your GoDaddy server.');
-                });
+                }
+            })();
         }
 
         // ===== Keyboard Shortcut =====

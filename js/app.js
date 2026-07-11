@@ -362,19 +362,20 @@
   }
 
   async function checkHealth() {
-    try {
-      let res = await fetch(API_BASE + PATHS.health, { signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined });
-      if (res.ok) {
-        const data = await res.json().catch(() => ({}));
-        if (data.status === 'ok' || data.status === 'healthy' || res.ok) return true;
-      }
-    } catch (_) {}
-    try {
-      const res = await fetch(API_BASE + PATHS.skinHealth, { signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined });
-      return res.ok;
-    } catch (_) {
-      return false;
+    // Prefer skin health (returns Access-Control-Allow-Origin: *) over shared /api/v1/health/
+    const probes = [PATHS.skinHealth, PATHS.health];
+    for (const path of probes) {
+      try {
+        const res = await fetch(API_BASE + path, {
+          signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined,
+        });
+        if (res.ok) {
+          const data = await res.json().catch(() => ({}));
+          if (data.status === 'ok' || data.status === 'healthy' || res.ok) return true;
+        }
+      } catch (_) {}
     }
+    return false;
   }
 
   function resolvedTheme() {
